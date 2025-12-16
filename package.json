@@ -1,0 +1,92 @@
+{
+    "name": "community-flow-extension",
+    "displayName": "自治組織タスク管理",
+    "description": "年間業務フロー型の文書・タスク管理システム",
+    "version": "0.0.1",
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "activationEvents": [
+        "onView:communityFlowCalendar"
+    ],
+    "main": "./out/extension.js",
+    "contributes": {
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "community-flow-sidebar",
+                    "title": "年間カレンダー",
+                    "icon": "media/calendar.svg"
+                }
+            ]
+        },
+        "views": {
+            "community-flow-sidebar": [
+                {
+                    "type": "webview",
+                    "id": "communityFlowCalendar",
+                    "name": "業務カレンダー"
+                }
+            ]
+        },
+        "commands": [
+            {
+                "command": "communityFlow.refresh",
+                "title": "更新",
+                "category": "年間カレンダー"
+            },
+            {
+                "command": "communityFlow.saveAndRecord",
+                "title": "保存と記録",
+                "category": "年間カレンダー"
+            },
+            {
+                "command": "communityFlow.requestReview",
+                "title": "確認依頼",
+                "category": "年間カレンダー"
+            }
+        ],
+        "configuration": {
+            "title": "自治組織タスク管理",
+            "properties": {
+                "communityFlow.github.token": {
+                    "type": "string",
+                    "default": "",
+                    "description": "GitHub アクセストークン"
+                },
+                "communityFlow.github.owner": {
+                    "type": "string",
+                    "default": "",
+                    "description": "リポジトリのオーナー名"
+                },
+                "communityFlow.github.repo": {
+                    "type": "string",
+                    "default": "",
+                    "description": "リポジトリ名"
+                }
+            }
+        }
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run compile",
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./",
+        "pretest": "npm run compile && npm run lint",
+        "lint": "eslint src --ext ts",
+        "test": "node ./out/test/runTest.js"
+    },
+    "devDependencies": {
+        "@types/vscode": "^1.85.0",
+        "@types/node": "20.x",
+        "@typescript-eslint/eslint-plugin": "^6.15.0",
+        "@typescript-eslint/parser": "^6.15.0",
+        "eslint": "^8.56.0",
+        "typescript": "^5.3.3"
+    },
+    "dependencies": {
+        "@octokit/rest": "^20.0.2"
+    }
+}
