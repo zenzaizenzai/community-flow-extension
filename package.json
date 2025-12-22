@@ -2,6 +2,7 @@
     "name": "community-flow-extension",
     "displayName": "自治組織タスク管理",
     "description": "年間業務フロー型の文書・タスク管理システム",
+    "publisher": "zenzaizenzai",
     "version": "0.0.1",
     "engines": {
         "vscode": "^1.85.0"
@@ -26,7 +27,10 @@
                 {
                     "type": "webview",
                     "id": "communityFlowCalendar",
-                    "name": "業務カレンダー"
+                    "name": "業務カレンダー",
+                    "icon": "media/calendar.svg",
+                    "contextualTitle": "自治組織カレンダー",
+                    "visibility": "visible"
                 }
             ]
         },

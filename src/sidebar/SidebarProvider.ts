@@ -2,16 +2,25 @@ import * as vscode from 'vscode';
 import { GitHubClient } from '../github/GitHubClient';
 import { IssueManager } from '../github/IssueManager';
 import { Task } from '../models/Task';
+import { DocumentManager } from '../utils/DocumentManager';
 
 export class SidebarProvider implements vscode.WebviewViewProvider {
     _view?: vscode.WebviewView;
     _doc?: vscode.TextDocument;
     private githubClient: GitHubClient;
     private issueManager: IssueManager;
+    private documentManager?: DocumentManager;
 
     constructor(private readonly _extensionUri: vscode.Uri) {
         this.githubClient = new GitHubClient();
         this.issueManager = new IssueManager(this.githubClient);
+
+        // DocumentManagerの初期化はtry-catchで行う（ワークスペースがない場合のエラーハンドリング）
+        try {
+            this.documentManager = new DocumentManager();
+        } catch (e) {
+            console.error(e);
+        }
     }
 
     public resolveWebviewView(webviewView: vscode.WebviewView) {
@@ -28,8 +37,17 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         webviewView.webview.onDidReceiveMessage(async (data) => {
             switch (data.type) {
                 case 'openDocument': {
-                    vscode.window.showInformationMessage(`文書を開きます: ${data.value}`);
-                    // TODO: 文書編集フローの実装
+                    if (data.value) {
+                        // "5月の書類" -> 5 を抽出
+                        const match = data.value.match(/(\d+)月/);
+                        if (match && this.documentManager) {
+                            const month = parseInt(match[1]);
+                            await this.documentManager.openMonthlyDocument(month);
+                            vscode.window.showInformationMessage(`${month}月の書類を開きました`);
+                        } else {
+                            vscode.window.showErrorMessage('書類を開けませんでした。ワークスペースが開かれているか確認してください。');
+                        }
+                    }
                     break;
                 }
                 case 'taskClick': {
@@ -226,7 +244,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
                                 .join('')
                             : '<div class="no-tasks">この月にタスクはありません</div>'
                         }
-                <a class="document-link" onclick="openDocument('${m.name}の書類')">
+                <a class="document-link" onclick="openDocument('${m.name}')">
                     📄 ${m.name}の書類を開く
                 </a>
             </div>
